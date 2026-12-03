@@ -17,9 +17,33 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL || '';
-const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || '';
+function resolveRedisConfig() {
+  const candidates = [
+    ['UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN'],
+    ['KV_REST_API_URL', 'KV_REST_API_TOKEN'],
+    ['UPSTASH_KV_REST_API_URL', 'UPSTASH_KV_REST_API_TOKEN'],
+    ['STORAGE_REST_API_URL', 'STORAGE_REST_API_TOKEN'],
+    ['REDIS_REST_URL', 'REDIS_REST_TOKEN']
+  ];
+  for (const [uKey, tKey] of candidates) {
+    if (process.env[uKey] && process.env[tKey]) {
+      return { url: process.env[uKey], token: process.env[tKey], source: uKey };
+    }
+  }
+  for (const key of Object.keys(process.env)) {
+    if ((key.endsWith('_REST_API_URL') || key.endsWith('_REDIS_REST_URL')) && process.env[key]) {
+      const tokenKey = key.replace(/_URL$/, '_TOKEN');
+      if (process.env[tokenKey]) {
+        return { url: process.env[key], token: process.env[tokenKey], source: key };
+      }
+    }
+  }
+  return { url: '', token: '', source: '' };
+}
+
+const { url: REDIS_URL, token: REDIS_TOKEN, source: REDIS_SOURCE } = resolveRedisConfig();
 export const isRedisEnabled = Boolean(REDIS_URL && REDIS_TOKEN);
+export { REDIS_SOURCE };
 
 const DEFAULT_SHOP_ID = 'sms-printing-591315';
 

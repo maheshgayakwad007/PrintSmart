@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Printer, Settings, Smartphone, Zap, CheckCircle2, Layers,
-  RefreshCw, Bell, Upload, X, Trash2, ShieldCheck, LogOut
+  RefreshCw, Bell, Upload, X, Trash2, ShieldCheck, LogOut, AlertTriangle
 } from 'lucide-react';
 import { api, ensureRealtimeSocket, getAdminToken, getCachedShop } from '../utils/api';
 import AdminLoginGate from '../components/dashboard/AdminLoginGate';
@@ -30,6 +30,7 @@ export default function OwnerDashboardPage() {
   const [previewState, setPreviewState] = useState(null); // { order, mode: 'view' | 'print' }
   const [editOrder, setEditOrder] = useState(null);
   const [toastMsg, setToastMsg] = useState('');
+  const [cloudHealth, setCloudHealth] = useState(null);
   const [showInstantModal, setShowInstantModal] = useState(false);
   const [instantFile, setInstantFile] = useState(null);
   const [instantColor, setInstantColor] = useState('bw');
@@ -87,6 +88,7 @@ export default function OwnerDashboardPage() {
 
   useEffect(() => {
     fetchShopAndOrders(true);
+    api.getHealth().then(setCloudHealth).catch(() => {});
   }, [fetchShopAndOrders]);
 
   const triggerBrowserPrintAsset = useCallback(async (order, overrideUrl = null, copiesOverride = null) => {
@@ -454,6 +456,16 @@ export default function OwnerDashboardPage() {
         )}
 
         <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+          {cloudHealth?.mode === 'vercel-tmp' && (
+            <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-3 flex items-start gap-3 text-amber-950 shadow-xs">
+              <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+              <div className="text-xs leading-relaxed">
+                <span className="font-extrabold">Cloud Sync Needs Upstash Redis on Vercel:</span>{' '}
+                Currently running in <code className="px-1.5 py-0.5 rounded bg-amber-200/70 font-mono font-bold">vercel-tmp</code> mode, so phone uploads may not reach this screen reliably. Attach <strong>Upstash Redis</strong> (or <strong>Vercel KV</strong>) in your Vercel Project <strong>Storage / Marketplace</strong> and click <strong>Redeploy</strong> once.
+              </div>
+            </div>
+          )}
+
           {/* Top Control Bar */}
           <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">

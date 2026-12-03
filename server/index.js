@@ -26,7 +26,8 @@ import {
   updateOrder,
   deleteOrder,
   purgeShopOrders,
-  getLocalUploadsDir
+  getLocalUploadsDir,
+  REDIS_SOURCE
 } from './store.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -88,6 +89,7 @@ app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
     mode: isVercel ? (isRedisEnabled ? 'vercel-redis' : 'vercel-tmp') : 'local-sqlite',
+    storage: isRedisEnabled ? `redis:${REDIS_SOURCE || 'upstash'}` : (isVercel ? 'ephemeral-tmp' : 'local-sqlite'),
     realtime: isVercel ? 'polling' : 'socket.io',
     timestamp: new Date().toISOString()
   });
