@@ -1,14 +1,20 @@
-import * as pdfjsLib from 'pdfjs-dist';
 import { PDFDocument, rgb, degrees } from 'pdf-lib';
 
-// Configure PDF.js worker
-pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
+let pdfjsLibCache = null;
+async function getPdfJs() {
+  if (!pdfjsLibCache) {
+    pdfjsLibCache = await import('pdfjs-dist');
+    pdfjsLibCache.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLibCache.version}/pdf.worker.min.mjs`;
+  }
+  return pdfjsLibCache;
+}
 
 /**
  * Parses an uploaded PDF file and returns document metadata & page canvas renderers
  */
 export async function loadPdfDocument(fileOrArrayBuffer) {
   try {
+    const pdfjsLib = await getPdfJs();
     let arrayBuffer;
     if (fileOrArrayBuffer instanceof File) {
       arrayBuffer = await fileOrArrayBuffer.arrayBuffer();

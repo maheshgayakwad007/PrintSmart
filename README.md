@@ -63,20 +63,20 @@
 ### System Workflow Diagram
 ```mermaid
 flowchart TD
-    A[User Selects Document] -->|Upload PDF or Demo Sample| B[Document Parser (pdfjs-dist)]
-    B --> C{Choose Experience}
-    C -->|Simple Mode| D[4 Visual Presets: Eco 2-Up, Standard, Booklet, Handout 4-Up]
-    C -->|Pro Mode| E[Custom N-Up, Margins, Binding Finish, Page Range]
-    D --> F[Core Imposition Calculator (imposition.js)]
+    A["User Selects Document"] --> B["Document Parser: pdfjs-dist"]
+    B --> C{"Choose Experience"}
+    C -->|Simple Mode| D["4 Visual Presets: Eco 2-Up, Standard, Booklet, Handout 4-Up"]
+    C -->|Pro Mode| E["Custom N-Up, Margins, Binding Finish, Page Range"]
+    D --> F["Core Imposition Calculator: imposition.js"]
     E --> F
-    F --> G[Generate Physical Sheet Mapping]
-    G --> H[Interactive 3D Physical Simulator (PhysicalSimulator.jsx)]
-    G --> I[Booklet Lifecycle Viewer (BookletLifecycleViewer.jsx)]
-    H --> J{Action}
+    F --> G["Generate Physical Sheet Mapping"]
+    G --> H["Interactive 3D Physical Simulator"]
+    G --> I["Booklet Lifecycle Viewer"]
+    H --> J{"Action"}
     I --> J
-    J -->|Direct Print| K[Printer Connection Hub & Browser Print Engine]
-    J -->|Download PDF| L[Print-Ready Compiler (pdf-lib)]
-    L --> M[Exported Print-Ready PDF]
+    J -->|Direct Print| K["Printer Connection Hub & Browser Print Engine"]
+    J -->|Download PDF| L["Print-Ready Compiler: pdf-lib"]
+    L --> M["Exported Print-Ready PDF"]
 ```
 
 ### Booklet Imposition Mapping (How It Works)
@@ -84,19 +84,19 @@ When printing an 8-page booklet on 2 physical sheets:
 
 ```mermaid
 graph LR
-    subgraph Sheet 1
-        S1F["Sheet 1 Front: [Page 8] + [Page 1]"]
-        S1B["Sheet 1 Back:  [Page 2] + [Page 7]"]
+    subgraph Sheet1 ["Sheet 1"]
+        S1F["Sheet 1 Front: Page 8 and Page 1"]
+        S1B["Sheet 1 Back: Page 2 and Page 7"]
     end
-    subgraph Sheet 2
-        S2F["Sheet 2 Front: [Page 6] + [Page 3]"]
-        S2B["Sheet 2 Back:  [Page 4] + [Page 5]"]
+    subgraph Sheet2 ["Sheet 2"]
+        S2F["Sheet 2 Front: Page 6 and Page 3"]
+        S2B["Sheet 2 Back: Page 4 and Page 5"]
     end
     S1F -.-> Fold["Fold in Half & Staple Spine"]
     S1B -.-> Fold
     S2F -.-> Fold
     S2B -.-> Fold
-    Fold --> Book["Result: Pages Read In Order: 1, 2, 3, 4, 5, 6, 7, 8!"]
+    Fold --> Book["Result: Pages Read in Order 1 to 8"]
 ```
 
 ---

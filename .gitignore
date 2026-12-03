@@ -11,6 +11,11 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+server/printshop.db
+server/printshop.db-*
+server/uploads/
+.vercel
 
 # Editor directories and files
 .vscode/*

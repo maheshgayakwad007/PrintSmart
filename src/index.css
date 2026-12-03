@@ -51,6 +51,10 @@
 
 /* Print Styles */
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
   header, nav, footer, button, .no-print {
     display: none !important;
   }
